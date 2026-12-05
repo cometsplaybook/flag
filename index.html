@@ -507,7 +507,7 @@ const HOSTED=!/claude|anthropic/i.test(location.hostname)&&!window.claude;   // 
 if(HOSTED){const m=document.createElement('meta');m.httpEquiv='Content-Security-Policy';
   m.content=`default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com${PUSH_URL?' '+new URL(PUSH_URL).origin:''}; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'`;
   document.head.appendChild(m)}
-const APP_VERSION='2026-12-06.86';
+const APP_VERSION='2026-12-06.87';
 // 👤 user names instead of e-mail: "max13" signs in as max13@spieler.invalid (.invalid never gets mail – nothing is ever sent there)
 const MOBILE=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform||''));
 const USER_DOMAIN='spieler.invalid';
@@ -1978,7 +1978,7 @@ async function sigLibDialog(){const pb=curPb();if(!pb)return;const ro=isRO(pb);l
   for(;;){let act='';const opt=(v)=>`<option value="">– keins –</option>`+S.lib.map(e=>`<option value="${e.id}"${e.id===v?' selected':''}>${esc(e.n)}</option>`).join('');
     const r=await modal('📚 Zeichen-Liste',`<p class="hint" style="margin-top:0">Die Handzeichen dieses Playbooks. Namen und Bewegungen kannst du ändern, neue anlegen oder löschen – Plays, die ein Zeichen benutzen, ändern sich mit.</p>
       <div>${S.lib.map(e=>`<div class="row" style="gap:6px;margin:0 0 5px;align-items:center"><input type="text" data-sln="${e.id}" value="${esc(e.n)}" maxlength="40" style="flex:1 1 auto;min-width:0"${ro?' disabled':''}>
-        <span class="hint" style="font-size:11px;white-space:nowrap">${used(e.id)?used(e.id)+'× benutzt':''}</span><button type="button" class="btn sm" data-sle="${e.id}" style="flex:none">✏️ Bewegung</button>${ro?'':`<button type="button" class="btn sm" data-sld="${e.id}" title="Löschen" style="flex:none">🗑</button>`}</div>`).join('')}</div>
+<button type="button" class="btn sm" data-sle="${e.id}" style="flex:none">✏️ Bewegung</button>${ro?'':`<button type="button" class="btn sm" data-sld="${e.id}" title="Löschen" style="flex:none">🗑</button>`}</div>`).join('')}</div>
       ${ro?'':`<button type="button" class="btn sm" data-sladd>＋ Neues Zeichen</button>${SIG_DEF.some(d=>!S.lib.some(e=>e.id===sigDefE(d).id))?' <button type="button" class="btn sm" data-slex title="Fertige Beispiele (Brown, Yellow, Red …) – umbenennen und ändern geht danach wie bei eigenen">＋ Beispiel-Zeichen einfügen</button>':''}`}
       <label class="chk" style="margin-top:10px"><input type="checkbox" id="slName"${S.byName!==false?' checked':''}${ro?' disabled':''}> Zeichen automatisch aus dem Play-Namen (z. B. „Blue Invert“ → Blue, dann Invert), wenn beim Play kein eigenes festgelegt ist</label>
       <h4 style="margin:14px 0 4px">⚡ Blitz</h4><label class="chk"><input type="checkbox" id="slAuto"${S.auto?' checked':''}${ro?' disabled':''}> Beim Lernen das Blitz-Zeichen automatisch anhängen, wenn geblitzt wird</label>
