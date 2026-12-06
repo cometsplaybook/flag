@@ -514,7 +514,7 @@ const HOSTED=!/claude|anthropic/i.test(location.hostname)&&!window.claude;   // 
 if(HOSTED){const m=document.createElement('meta');m.httpEquiv='Content-Security-Policy';
   m.content=`default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com${PUSH_URL?' '+new URL(PUSH_URL).origin:''}; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'`;
   document.head.appendChild(m)}
-const APP_VERSION='2026-12-06.107';
+const APP_VERSION='2026-12-06.109';
 // 👤 user names instead of e-mail: "max13" signs in as max13@spieler.invalid (.invalid never gets mail – nothing is ever sent there)
 const MOBILE=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform||''));
 const PW_RESET=false;   // 🔐 new password via the worker (needs Secret PW_SA, see Anleitung) – off: forgotten passwords are handled by the admin in Firebase
@@ -1954,13 +1954,13 @@ const SigAnim={tok:0,cur:null,stop(){this.tok++},
       const mv=i<seq.length&&move(x);if(mv){if(!(await mv))return;if(!(await wait(250)))return}else if(!(await wait(x.pause?350:i<seq.length?900:0)))return}
     onStep&&onStep(-2)}};
 // editor for up to 4 movements; refs = the playbook's list can be picked per row (for plays and formations, not inside the list itself)
-function sigStepsEditor(pb,title,steps,o){o=o||{};const ro=!!o.ro,S=sigLib(pb);let st=(steps||[]).map(x=>({...x}));if(!st.length&&!ro)st=[o.refs&&S.lib[0]?{ref:S.lib[0].id}:{...SIG_REST0}];let cur=0;
+function sigStepsEditor(pb,title,steps,o){o=o||{};const ro=!!o.ro,S=sigLib(pb);let st=(steps||[]).map(x=>({...x}));if(!st.length&&!ro&&!o.refs)st=[{...SIG_REST0}];let cur=0;   // a play without a signal starts empty – nothing is filled in by itself
   // a single movement that is exactly an entry of the list is shown as that entry
   if(o.refs)st=st.map(x=>{if(x.ref)return x;const e=S.lib.find(e=>e.steps.length===1&&['l','r','lh','rh'].every(k=>e.steps[0][k]===x[k]));return e?{ref:e.id}:x});
   const armSel=(i,k,v)=>`<select data-sg="${k}" data-i="${i}"${ro?' disabled':''}>${Object.entries(SIG_ARMS).map(([c,a])=>`<option value="${c}"${c===v?' selected':''}>${a[0]}</option>`).join('')}</select>`;
   const handSel=(i,k,v)=>`<select data-sg="${k}" data-i="${i}"${ro?' disabled':''}>${SIG_HANDS.map((h,n)=>`<option value="${n}"${n===v?' selected':''}>${h}</option>`).join('')}</select>`;
   const refSel=(i,x)=>`<select data-sgp="${i}"${ro?' disabled':''} style="grid-column:2/4;font-weight:700">${S.lib.map(e=>`<option value="${e.id}"${x.ref===e.id?' selected':''}>✋ ${esc(e.n)}</option>`).join('')}<option value=""${x.ref?'':' selected'}>eigene Haltung …</option></select>`;
-  const rows=()=>st.map((x,i)=>`<div class="sigrow" data-row="${i}" style="${i===cur?'border-color:var(--ink)':''}"><b>${i+1}.</b>${o.refs?refSel(i,x):'<span class="hint" style="grid-column:2/4">Bewegung</span>'}${ro?'<span></span>':`<button type="button" class="btn sm" data-sgdel="${i}" title="Entfernen">✕</button>`}
+  const rows=()=>(st.length?'':'<p class="hint" style="margin:0 0 6px">Noch kein Handzeichen. Mit „＋ Bewegung“ eins hinzufügen.</p>')+st.map((x,i)=>`<div class="sigrow" data-row="${i}" style="${i===cur?'border-color:var(--ink)':''}"><b>${i+1}.</b>${o.refs?refSel(i,x):'<span class="hint" style="grid-column:2/4">Bewegung</span>'}${ro?'<span></span>':`<button type="button" class="btn sm" data-sgdel="${i}" title="Entfernen">✕</button>`}
       ${x.ref?'':`<span></span><span class="hint">rechter Arm des Coaches</span><span class="hint">linker Arm des Coaches</span><span></span><span></span>${armSel(i,'l',x.l)}${armSel(i,'r',x.r)}<span></span><span></span>${handSel(i,'lh',x.lh)}${handSel(i,'rh',x.rh)}<span></span>`}</div>`).join('')+(ro||st.length>=4?'':'<button type="button" class="btn sm" data-sgadd>＋ Bewegung</button>');
   const r=modal(title,`<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start">
       <div style="text-align:center;width:170px;margin:0 auto">${sigFigure('sigEd')}<button type="button" class="btn sm primary" data-sgplay style="margin-top:4px">▶ ${o.refs?'Ganzen Call zeigen':'Zeigen'}</button><div class="hint" id="sgCap" style="min-height:1.3em"></div></div>
@@ -5388,7 +5388,7 @@ async function teamDialog(){
     <div class="row" style="margin-top:10px;align-items:flex-end;flex-wrap:wrap"><div style="flex:1.3;min-width:110px"><label>Name</label><input type="text" id="tNameNew" maxlength="40" placeholder="z. B. Max M."></div><div style="flex:.9;min-width:80px"><label>Position</label><input type="text" id="tPosNew" maxlength="40" placeholder="QB, SS"></div><div style="flex:2;min-width:150px"><label>E-Mail oder Nutzername</label><input type="text" id="tEmail" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="max13 oder coach@beispiel.de"></div>
       <div style="flex:1;min-width:130px"><label>Rolle</label><select id="tRole">${TROLES.map(([v,n])=>`<option value="${v}">${n}</option>`).join('')}</select></div>
       <button type="button" class="btn sm" data-tadd="1">Hinzufügen</button></div>
-    <p class="hint" style="font-size:12px"><b>Spieler ohne E-Mail:</b> Trag einen Nutzernamen ein (z. B. Vorname + Rückennummer: <i>max13</i>), dann 🔑 tippen und dem Spieler Nutzernamen und Code geben. Er registriert sich damit und wählt sein Passwort selbst.</p>
+    <p class="hint" style="font-size:12px"><b>Spieler ohne E-Mail:</b> Trag einen Nutzernamen ein (z. B. Vorname + Rückennummer: <i>max13</i>; Groß-/Kleinschreibung ist egal, gespeichert wird klein), dann 🔑 tippen und dem Spieler Nutzernamen und Code geben. Er registriert sich damit und wählt sein Passwort selbst.</p>
     <p class="hint" style="font-size:12px">Entfernst du jemanden aus der Liste (✕) und speicherst, werden auch seine Lernergebnisse gelöscht.</p>
     <p class="hint" style="font-size:12px">Alle Playbooks des Teams werden mit dieser Liste geteilt. Änderst du hier eine Rolle, gilt sie sofort in allen Team-Playbooks. Playbooks kommen über „👥 Mit Team teilen“ im Playbook-Menü ⋯ ins Team, einzelne Plays über „👥 Mit Team teilen“ beim Play – Coaches mit „bearbeiten“ können sie dann unter „👥 Team-Plays“ in ein Team-Playbook übernehmen. Du selbst bist in allen Team-Playbooks Bearbeiter.</p>
     ${mineN?`<label class="chk"><input type="checkbox" id="tAll"> Auch meine ${mineN} bisherigen Playbooks ins Team nehmen</label>`:''}
