@@ -530,7 +530,7 @@ const HOSTED=!/claude|anthropic/i.test(location.hostname)&&!window.claude;   // 
 if(HOSTED){const m=document.createElement('meta');m.httpEquiv='Content-Security-Policy';
   m.content=`default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com${PUSH_URL?' '+new URL(PUSH_URL).origin:''}; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'`;
   document.head.appendChild(m)}
-const APP_VERSION='2026-12-13.142';
+const APP_VERSION='2026-12-13.143';
 // 👤 user names instead of e-mail: "max13" signs in as max13@spieler.invalid (.invalid never gets mail – nothing is ever sent there)
 const MOBILE=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform||''));
 const PW_RESET=false;   // 🔐 new password via the worker (needs Secret PW_SA, see Anleitung) – off: forgotten passwords are handled by the admin in Firebase
@@ -2001,7 +2001,7 @@ function sigStepsEditor(pb,title,steps,o){o=o||{};const ro=!!o.ro,S=sigLib(pb);l
         const d=e.target.closest('[data-sgdel]');if(d){st.splice(+d.dataset.sgdel,1);cur=Math.max(0,Math.min(cur,st.length-1));return redraw()}
         if(e.target.closest('[data-sglib]')){back.remove();SigAnim.stop();return o.onLib&&o.onLib(st)}
         if(e.target.closest('[data-sgplay]')){const cap=back.querySelector('#sgCap');const seq=o.seq?o.seq(st):sigSteps(pb,st).map(x=>({...x,part:x.name||''}));
-          sigPlayMixed(pb,seq,svg,()=>back.querySelector('#sgFig'),'height:min(42vh,300px);max-width:100%',(i,x)=>{cap.textContent=i>=0&&x&&!x.pause?x.part:''})}})}});
+          sigPlayMixed(pb,seq,svg,()=>back.querySelector('#sgFig'),'height:min(34vh,260px);max-width:100%',(i,x)=>{cap.textContent=i>=0&&x&&!x.pause?x.part:''})}})}});
   return r.then(res=>{SigAnim.stop();return res?{value:res.value,steps:st}:null})}
 async function sigDialog(pl,keep){const pb=curPb();if(!pl||isSh(pl))return;const ro=isRO(pb);const f=sigFormOf(pb,pl);
   const warn=()=>'';   // no „same signal as …“ warning – plays in other formations share the play signal on purpose
@@ -2288,7 +2288,7 @@ function sigDone(run,pb,pl){if(run!==sigRunN)return;const st=$('#sigStage');if(!
   sigEnd(st,true,()=>sigRun(pb,pl))}
 // the call in pieces: a list entry with a video plays the video, everything else the drawn coach
 async function sigRun(pb,pl){const svg=$('#sigLive');if(!svg)return;const run=++sigRunN;{const st0=$('#sigStage');if(st0)sigEnd(st0,false)}
-  const ok=await sigPlayMixed(pb,sigSeq(pb,pl,qaState()),svg,()=>$('#sigStage'),'height:min(62vh,440px);max-width:90vw');if(ok)sigDone(run,pb,pl)}
+  const ok=await sigPlayMixed(pb,sigSeq(pb,pl,qaState()),svg,()=>$('#sigStage'),'height:min(62vh,440px);max-width:90vw;border-radius:12px;overflow:hidden');if(ok)sigDone(run,pb,pl)}
 // plays a call: list entries with a video as the video (two players, the next one loaded while the current one runs), the rest as the drawn coach
 // returns true when it ran to the end (not stopped by a newer one)
 async function sigPlayMixed(pb,seq,svg,boxOf,vcss,onCap){const tok=++SigAnim.tok;SigAnim.cur=null;
@@ -2304,8 +2304,8 @@ async function sigPlayMixed(pb,seq,svg,boxOf,vcss,onCap){const tok=++SigAnim.tok
   const blobs={};await Promise.all(segs.filter(g=>g.vid).map(async g=>{const f=Film.get(g.vid);if(!f)return;try{blobs[g.vid]=await Film.blob(f)}catch(e){}}));
   if(tok!==SigAnim.tok)return false;const st=boxOf();if(!st)return false;
   // two players lying on top of each other: the next clip starts underneath and comes up only once it is really playing – no black frame in between
-  let wr=st.querySelector(':scope>.sgv');if(!wr){wr=document.createElement('div');wr.className='sgv';wr.style.cssText=vcss+';display:none;grid-template:1fr/1fr;place-items:center';
-    for(let k=0;k<2;k++){const v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';v.style.cssText='grid-area:1/1;height:100%;width:auto;max-width:100%;border-radius:12px;background:transparent;visibility:hidden';v.addEventListener('loadedmetadata',()=>quizFit());wr.appendChild(v)}
+  let wr=st.querySelector(':scope>.sgv');if(!wr){wr=document.createElement('div');wr.className='sgv';wr.style.cssText=vcss+';width:100%;display:none;grid-template:100%/100%;place-items:center';
+    for(let k=0;k<2;k++){const v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';v.style.cssText='grid-area:1/1;width:100%;height:100%;object-fit:contain;background:transparent;visibility:hidden';v.addEventListener('loadedmetadata',()=>quizFit());wr.appendChild(v)}
     st.insertBefore(wr,svg.nextSibling)}
   const vs=[...wr.querySelectorAll('video')];
   (st._urls||[]).forEach(u=>URL.revokeObjectURL(u));const urls={};Object.keys(blobs).forEach(k=>urls[k]=URL.createObjectURL(blobs[k]));st._urls=Object.values(urls);const hasV=g=>g&&g.vid&&urls[g.vid];
@@ -2358,9 +2358,9 @@ function quizFit(){requestAnimationFrame(()=>{const qp=$('#quizPanel'),on=!!(qp&
   if(!on){if(qp){qp.style.top='';qp.style.maxHeight=''}const st0=$('#sigStage');if(st0)st0.style.bottom='';return}
   if(window.scrollX||window.scrollY)window.scrollTo(0,0);document.querySelectorAll('.fieldwrap').forEach(w=>{w.scrollLeft=0;w.scrollTop=0});   // nothing left over from editing or a swipe
   const H=innerHeight,st=$('#sigStage');let top;
-  if(st){const need=Math.min(qp.scrollHeight,H*.5);st.style.bottom=(need+8)+'px';const m=[...st.querySelectorAll(':scope>svg,:scope>.sgv')].find(x=>x.style.display!=='none');top=m?m.getBoundingClientRect().bottom+8:H-need}
+  if(st){const kids=[...qp.children].filter(x=>x.offsetParent!==null),need=Math.min(kids.length?kids[kids.length-1].getBoundingClientRect().bottom-kids[0].getBoundingClientRect().top+34:H*.4,H*.55);st.style.bottom=(need+8)+'px';const m=[...st.querySelectorAll(':scope>svg,:scope>.sgv')].find(x=>x.style.display!=='none');top=m?m.getBoundingClientRect().bottom+8:H-need}
   else{const f=$('#field');top=f?f.getBoundingClientRect().bottom+6:H*.54}
-  top=Math.max(H*.3,Math.min(top,H*.62));qp.style.top=top+'px';qp.style.maxHeight=(H-top)+'px'})}
+  top=st?Math.max(H*.3,Math.min(top,H-120)):Math.max(H*.3,Math.min(top,H*.62));qp.style.top=top+'px';qp.style.maxHeight=(H-top)+'px'})}
 window.addEventListener('resize',()=>quizFit());
 function quizPanel0(){
   let el=$('#quizPanel');const pb=curPb(),pl=curPlay();
