@@ -528,7 +528,7 @@ const HOSTED=!/claude|anthropic/i.test(location.hostname)&&!window.claude;   // 
 if(HOSTED){const m=document.createElement('meta');m.httpEquiv='Content-Security-Policy';
   m.content=`default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com${PUSH_URL?' '+new URL(PUSH_URL).origin:''}; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'`;
   document.head.appendChild(m)}
-const APP_VERSION='2026-12-13.130';
+const APP_VERSION='2026-12-13.131';
 // 👤 user names instead of e-mail: "max13" signs in as max13@spieler.invalid (.invalid never gets mail – nothing is ever sent there)
 const MOBILE=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform||''));
 const PW_RESET=false;   // 🔐 new password via the worker (needs Secret PW_SA, see Anleitung) – off: forgotten passwords are handled by the admin in Firebase
@@ -2137,16 +2137,16 @@ async function animPbDialog(pb){const cand=state.pbs.filter(x=>x!==pb&&x.type===
   const old=cur&&state.pbs.find(x=>x.id===cur);if(old&&old.id!==id&&!isRO(old)&&!state.pbs.some(x=>x!==pb&&x.anim&&x.anim.pb===old.id)){old.ao={t:now,on:false};Store.savePb(old)}
   pb.anim={t:now,pb:id};Store.savePb(pb);
   const X=id&&state.pbs.find(x=>x.id===id);if(X){X.ao={t:now,on:true};Store.savePb(X);
-    const miss=pb.plays.filter(pl=>!isF(pl)&&!animTwin(pb,pl));
+    const miss=pb.plays.filter(pl=>!isF(pl)&&!isSh(pl)&&!animTwin(pb,pl));
     if(miss.length)await modal('▶ Abspielen aus „'+esc(X.name)+'“',`<p style="margin-top:0">Diese ${miss.length===1?'Play hat':'<b>'+miss.length+'</b> Plays haben'} in „${esc(X.name)}“ kein Play mit genau demselben Namen (Formation + Play) – ${miss.length===1?'es wird':'sie werden'} ganz normal aus „${esc(pb.name)}“ abgespielt:</p>
       <ul>${miss.map(pl=>`<li><b>${esc(callName(pl))}</b></li>`).join('')}</ul><p class="hint">Gleich heißen müssen Formation und Play-Name – Groß-/Kleinschreibung ist egal. Einfach im einen oder anderen Playbook umbenennen.</p>`,[{label:'OK',value:'ok',cls:'primary'}]);
     else toast(`▶ Abspielen jetzt aus „${X.name}“ ✓`)}
   else toast('▶ Abspielen wieder aus diesem Playbook');renderAll()}
 // 📋 notes and QB reads of the real playbook into the playbook for playing (same play name; players matched by their label)
 async function animCopy(pb){const X=pb.anim&&state.pbs.find(x=>x.id===pb.anim.pb);if(!X||isRO(X))return;
-  const pairs=pb.plays.filter(pl=>!isF(pl)).map(pl=>({pl,tw:(animTwin(pb,pl)||{}).pl})).filter(x=>x.tw);
+  const pairs=pb.plays.filter(pl=>!isF(pl)&&!isSh(pl)).map(pl=>({pl,tw:(animTwin(pb,pl)||{}).pl})).filter(x=>x.tw);
   if(!pairs.length)return toast('Keine Plays mit gleichem Namen in „'+X.name+'“.');
-  const none=pb.plays.filter(pl=>!isF(pl)&&!animTwin(pb,pl));
+  const none=pb.plays.filter(pl=>!isF(pl)&&!isSh(pl)&&!animTwin(pb,pl));
   const ok=await confirmBox('📋 Notizen & Reads übertragen',`${none.length?`<p style="margin-top:0">Ohne Gegenstück (gleicher Name) – werden nicht übertragen: <b>${none.map(pl=>esc(callName(pl))).join(', ')}</b></p>`:''}Für <b>${pairs.length}</b> ${pairs.length===1?'Play':'Plays'} werden in „${esc(X.name)}“ die <b>Notizen</b> und die <b>Reads</b> (Reihenfolge des QB) aus „${esc(pb.name)}“ übernommen. Was dort steht, wird ersetzt. Die Spieler werden über ihre Bezeichnung zugeordnet (X, Z, C …).`,'Übertragen');
   if(!ok)return;const now=Date.now();let miss=0;
   pairs.forEach(({pl,tw})=>{tw.notes=pl.notes||'';if(!tw.notes)delete tw.notes;
