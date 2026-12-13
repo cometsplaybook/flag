@@ -528,7 +528,7 @@ const HOSTED=!/claude|anthropic/i.test(location.hostname)&&!window.claude;   // 
 if(HOSTED){const m=document.createElement('meta');m.httpEquiv='Content-Security-Policy';
   m.content=`default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com${PUSH_URL?' '+new URL(PUSH_URL).origin:''}; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'`;
   document.head.appendChild(m)}
-const APP_VERSION='2026-12-13.131';
+const APP_VERSION='2026-12-13.132';
 // 👤 user names instead of e-mail: "max13" signs in as max13@spieler.invalid (.invalid never gets mail – nothing is ever sent there)
 const MOBILE=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform||''));
 const PW_RESET=false;   // 🔐 new password via the worker (needs Secret PW_SA, see Anleitung) – off: forgotten passwords are handled by the admin in Firebase
@@ -4088,8 +4088,9 @@ async function importPbDialog(inc){
   const r=await modal('Playbook importieren',`
     <p style="margin-top:0"><b>${esc(inc.name)}</b> · ${inc.type==='defense'?'Defense':'Offense'} · ${VAR[inc.variant].name} · ${inc.plays.length} Plays</p>
     <div class="choice" style="grid-template-columns:1fr">
-      ${ex?`<label><input type="radio" name="imode" value="update" checked><span>Mein Playbook „${esc(ex.name)}“ aktualisieren<small>Neue Plays kommen dazu, geänderte ersetzen die ältere Fassung. Nichts wird gelöscht.</small></span></label>`:''}
-      <label><input type="radio" name="imode" value="new" ${ex?'':'checked'}><span>Als ${ex?'zusätzliches':'neues'} Playbook anlegen${ex?'<small>Eine unabhängige Kopie neben deinem vorhandenen.</small>':''}</span></label>
+      ${ex?(()=>{const sh=ex.cloud&&ex.cloud.role&&ex.cloud.role!=='own',ro=isRO(ex),who=sh?whoName(ex.cloud.ownerEmail):'';
+        return `<label${ro?' style="opacity:.55"':''}><input type="radio" name="imode" value="update"${ro?' disabled':' checked'}><span>${sh?`Das mit dir geteilte Playbook „${esc(ex.name)}“${who?' (von '+esc(who)+')':''} aktualisieren`:`Mein Playbook „${esc(ex.name)}“ aktualisieren`}<small>${ro?'Geht nicht – du darfst dieses Playbook nur lesen.':'Neue Plays kommen dazu, geänderte ersetzen die ältere Fassung. Nichts wird gelöscht.'+(sh?' Die Änderungen sehen alle, mit denen es geteilt ist.':'')}</small></span></label>`})():''}
+      <label><input type="radio" name="imode" value="new" ${ex&&!isRO(ex)?'':'checked'}><span>Als ${ex?'zusätzliches':'neues'} Playbook anlegen${ex?'<small>Eine unabhängige Kopie neben deinem vorhandenen.</small>':''}</span></label>
       ${fits?`<label><input type="radio" name="imode" value="into"><span>Ausgewählte Plays in „${esc(cur.name)}“ einfügen<small>Als Kopien am Ende deines aktuellen Playbooks.</small></span></label>`:''}
     </div>
     <label style="display:flex;justify-content:space-between;align-items:center">Welche Plays? <span><button type="button" class="btn sm" data-pick="all">Alle</button> <button type="button" class="btn sm" data-pick="none">Keine</button></span></label>
