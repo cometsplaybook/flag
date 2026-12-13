@@ -528,7 +528,7 @@ const HOSTED=!/claude|anthropic/i.test(location.hostname)&&!window.claude;   // 
 if(HOSTED){const m=document.createElement('meta');m.httpEquiv='Content-Security-Policy';
   m.content=`default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com${PUSH_URL?' '+new URL(PUSH_URL).origin:''}; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'`;
   document.head.appendChild(m)}
-const APP_VERSION='2026-12-13.135';
+const APP_VERSION='2026-12-13.136';
 // 👤 user names instead of e-mail: "max13" signs in as max13@spieler.invalid (.invalid never gets mail – nothing is ever sent there)
 const MOBILE=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform||''));
 const PW_RESET=false;   // 🔐 new password via the worker (needs Secret PW_SA, see Anleitung) – off: forgotten passwords are handled by the admin in Firebase
@@ -5408,9 +5408,10 @@ async function accountDialog(opts={}){
   back.addEventListener('click',async e=>{
     const m=e.target.closest('[data-amode]');if(m){const em=back.querySelector('#aEmail').value;mode=m.dataset.amode;back.querySelector('#acctBox').innerHTML=html();back.querySelector('#aEmail').value=em;
       const pb2=[...back.querySelectorAll('.mbtns .btn')].pop();if(pb2)pb2.textContent=mode==='up'?'Konto erstellen':'Anmelden';return}
-    const rs=e.target.closest('[data-acct="reset"]');if(rs){const em=loginId(back.querySelector('#aEmail').value);if(!em)return toast('Bitte zuerst deine E-Mail-Adresse eingeben.');
+    const rs=e.target.closest('[data-acct="reset"]');if(rs){const em=loginId(back.querySelector('#aEmail').value);if(!em)return toast('Bitte oben zuerst deine E-Mail-Adresse oder deinen Nutzernamen eingeben.');
       if(isUserAcct(em))return modal('Passwort vergessen',`<p style="margin-top:0">Mit Nutzernamen gibt es keine Mail zum Zurücksetzen.</p><ul style="padding-left:18px"><li>Bist du auf einem anderen Gerät noch angemeldet? Dann dort 👤 → „🔑 Passwort ändern“.</li><li>Sonst sag deinem Coach Bescheid – dein Konto wird zurückgesetzt und du bekommst einen neuen Code. Dann registrierst du dich mit demselben Nutzernamen neu; dein Lernstand bleibt.</li></ul>`,[{label:'OK',value:null,cls:'primary'}]);
-      try{await Sync.resetPw(em);toast('Mail zum Zurücksetzen ist unterwegs')}catch(err){toast(err.message)}}
+      // Firebase does not tell whether an account exists (so nobody can find out other people's addresses) – say it honestly
+      try{await Sync.resetPw(em);modal('Passwort vergessen',`<p style="margin-top:0">Falls es zu <b>${esc(em)}</b> ein Konto gibt, kommt gleich eine Mail mit einem Link zum Zurücksetzen. Schau auch im <b>Spam-Ordner</b> nach.</p><p class="hint">Keine Mail nach ein paar Minuten? Dann gibt es mit dieser Adresse kein Konto – vielleicht hast du dich mit einer anderen Adresse oder mit einem Nutzernamen angemeldet. Aus Datenschutzgründen sagt die App nicht, ob eine Adresse ein Konto hat.</p>`,[{label:'OK',value:null,cls:'primary'}])}catch(err){toast(err.message)}}
   });
   {const b=[...back.querySelectorAll('.mbtns .btn')].pop();if(b)b.textContent=mode==='up'?'Konto erstellen':'Anmelden'}
   const r=await p;
